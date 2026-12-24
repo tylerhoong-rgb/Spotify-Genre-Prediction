@@ -207,7 +207,6 @@ Developed with Python 3.14. Kaggle API credentials are needed for `kagglehub` to
 
 ## Limitations and future work
 
-- **Artist-level labels.** 98% of songs inherit their artist's genre (see [Analysis](#genre-is-an-artist-level-label)). Predicting at the artist level (pooling all of an artist's lyrics) may be a more honest framing, or song-level labels could come from another source.
 - **Label quirks.** Reggae sits under Folk and musical-theatre cast recordings under Classical. Relabeling or removing them would make those classes cleaner.
 - **Cleaning.** Lyrics that are only an "instrumental" placeholder should be dropped, as should others like "lyrics not available".
 - **Covers.** A cover is the same lyrics sung by another artist, often in a different style and sometimes a different genre. Duplicate detection only compares songs within one artist, so covers stay in the data with conflicting labels. Extending the similarity check across artists would remove them, but that only hides the problem rather than solving it. Telling a cover's genre apart needs features beyond the words, such as prosody or the audio features, which a lyrics-only model doesn't see.
