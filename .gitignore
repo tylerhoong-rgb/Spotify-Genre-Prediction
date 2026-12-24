@@ -11,7 +11,7 @@ ENV/
 env/
 
 # Data files (exceeds GitHub file size limits)
-Data/
+data/
 *.csv
 *.npz
 

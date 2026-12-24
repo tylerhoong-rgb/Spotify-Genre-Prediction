@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Export the trained TF-IDF vectorizer + logistic regression to docs/model.json for the website.
+"""Export the trained TF-IDF vectorizer + logistic regression to model.json for the website.
 
-Run from the repo root after the notebook has written models/*.joblib:
+Run from the repo root after the notebook has written model/*.joblib:
 
     python export_model.py                      # defaults
     python export_model.py --max-terms 20000    # smaller file, slightly less accurate
@@ -82,12 +82,9 @@ def build_lemma_map(terms, lemma, irregular, stop):
 
 
 def main():
-    default_models = "model" if (Path("model") / "tfidf_vectorizer.joblib").exists() else "models"
-    default_data = "Data" if (Path("Data") / "test_labels.csv").exists() else "data"
-
     ap = argparse.ArgumentParser()
-    ap.add_argument("--models", default=default_models)
-    ap.add_argument("--data", default=default_data)
+    ap.add_argument("--models", default="model")
+    ap.add_argument("--data", default="data")
     ap.add_argument("--out", default="model.json")
     ap.add_argument("--max-terms", type=int, default=40_000,
                     help="keep coefficients for the N terms with the largest absolute weight")
@@ -132,11 +129,6 @@ def main():
     json_str = json.dumps(payload, separators=(",", ":"))
     out.write_text(json_str)
     print(f"wrote {out} ({out.stat().st_size / 1e6:.1f} MB), {len(lemma_map):,} lemma entries")
-    if out.resolve() != (Path("docs") / "model.json").resolve():
-        docs_out = Path("docs") / "model.json"
-        docs_out.parent.mkdir(parents=True, exist_ok=True)
-        docs_out.write_text(json_str)
-        print(f"also synced to {docs_out}")
 
     # How much does pruning + rounding cost on the held-out test set?
     xt, yt = Path(args.data) / "X_test_tfidf.npz", Path(args.data) / "test_labels.csv"
