@@ -18,3 +18,9 @@ data/
 # OS metadata
 .DS_Store
 Thumbs.db
+
+# Version 2 models: one is over GitHub's 100 MB limit and together they are ~365 MB.
+# genre-prediction-v2.ipynb rebuilds them; the website only needs model.json.
+/model/
+model_v1.json
+export_v1.py

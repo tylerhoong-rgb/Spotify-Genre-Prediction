@@ -1,5 +1,5 @@
-# Versions the notebook and export script were run with (Python 3.14).
-# scikit-learn must match the version that pickled model/*.joblib.
+# Versions the notebooks and export script were run with (Python 3.14).
+# scikit-learn must match the version that pickled the models in model/ and v1/model/.
 kagglehub==1.0.3
 pandas==3.1.1
 numpy==2.5.5
@@ -9,3 +9,7 @@ nltk==3.10.4
 joblib==1.6.0
 matplotlib==3.11.2
 ipykernel==7.4.0
+# version 2
+xgboost==3.5.0
+datasketch==2.1.0
+pyarrow==27.0.0
