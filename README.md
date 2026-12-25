@@ -2,7 +2,7 @@
 
 Predicting a song's broad Spotify genre (Rock, Pop, Hip-Hop and 7 others) from its lyrics, with classical NLP and machine learning: regex cleaning, near-duplicate removal, TF-IDF n-grams, and linear models compared against XGBoost. The best model runs in the browser on a static website.
 
-This is **version 2** of the project. [Version 1](v1/README.md) is kept as a record in `v1/`.
+This is **version 2** of the project that implements some fixes and features I wanted to add after working on Version 1. [Version 1](v1/README.md) is kept as a record in `v1/`.
 
 **Live demo:** https://tylerhoong-rgb.github.io/Spotify-Genre-Prediction/ (search a song title and artist, or paste lyrics)
 
@@ -12,7 +12,7 @@ This is **version 2** of the project. [Version 1](v1/README.md) is kept as a rec
 
 ## Results
 
-All models are scored once on a held-out test set of **75,396 songs by artists that never appear in training**. The main metric is **macro-F1** (the mean F1 across the 10 genres), because the genres are very imbalanced: always guessing Rock would score 38.7% accuracy.
+All models are scored once on a held-out test set of **75,396 songs by artists, split before training**. The main metric is **macro-F1** (the mean F1 across the 10 genres), because the genres are very imbalanced: always guessing Rock would score 38.7% accuracy.
 
 | Model | Inputs | Accuracy | Balanced accuracy | Macro-F1 | ROC-AUC |
 |---|---|---:|---:|---:|---:|
@@ -29,9 +29,9 @@ All models are scored once on a held-out test set of **75,396 songs by artists t
 
 - **Version 2's logistic regression beats version 1's recipe by 5 points of macro-F1** on the same test set (0.453 against 0.403). Most of the gain comes from the features, not the model.
 - **The linear SVM ties** logistic regression (higher accuracy, lower macro-F1 and ROC-AUC). **Stacked XGBoost** ranks genres best (ROC-AUC 0.864, balanced accuracy 0.513) but doesn't pick the single top genre better. XGBoost on n-grams is the weakest new model: it only sees the 5,000 n-grams it can afford, where the linear models use all 750k.
-- **Audio and lyrics carry different information.** Spotify's audio features alone (danceability, energy, acousticness…) score below lyrics alone, but adding them to the lyrics stack lifts macro-F1 from 0.444 to **0.517**. The website can't use them (see [The website](#the-website)).
+- **Audio and lyrics carry different information.** Spotify's audio features alone (danceability, energy, acousticness…) score below lyrics alone, but adding them to the lyrics stack lifts macro-F1 from 0.444 to **0.517**. The website can't use them (see [The website](#the-website)) because spotify's audio features aren't available anymore.
 
-Version 1 reported 0.475 accuracy and 0.424 macro-F1 on its own test set. That number isn't comparable: its test set still contained covers and re-releases of training songs, which version 2's deduplication removes.
+Version 1 reported 0.475 accuracy and 0.424 macro-F1 on its own test set. That number isn't comparable because its test set still contained covers and re-releases of training songs, which version 2's deduplication removes.
 
 ### Per genre (logistic regression)
 
@@ -260,7 +260,7 @@ Kaggle API credentials are needed for `kagglehub` to download the data. The whol
 ## Limitations and next steps
 
 - **Lyrics only go so far.** Even the best lyrics-only model is right about half the time. Genre is mostly about sound, as the audio experiment shows, and the 10 labels are broad: Pop and Folk cover very different songs.
-- **Leftover artifacts:** about 240 lyrics start with a "Miscellaneous" category heading from the lyrics site, and some top features are artists singing their own names ("reedukay", "pokemon"). The artist-grouped split keeps these from inflating the test scores, but cleaning them out would tidy the features.
+- **Leftover artifacts:** about 240 lyrics start with a "Miscellaneous" category heading from the lyrics site, and some top features are artists singing their own names or specific words ("reedukay", "pokemon"). The artist-grouped split keeps these from inflating the test scores, but cleaning them out would tidy the features.
 - **Deduplication thresholds** (0.30) were set by inspecting samples, not tuned against labels.
 - **Character n-grams** helped (+0.6 points) but were too slow at this scale with `LinearSVC`. An SGD-based model or hashing could make them affordable.
 - **Not tried:** sentence embeddings or a fine-tuned transformer, which usually beat TF-IDF on text classification but need far more compute; and audio features computed from preview clips, which would let the site use sound.
